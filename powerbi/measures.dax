@@ -1,0 +1,15 @@
+// Medidas DAX para reproducir el dashboard en Power BI Desktop.
+// Modelo: Orders (hechos) -> Date (calendario), Customers, Products, Targets (por mes).
+Revenue := SUM ( Orders[revenue] )
+Gross Profit := SUM ( Orders[gross_profit] )
+Gross Margin % := DIVIDE ( [Gross Profit], [Revenue] )
+Orders Count := DISTINCTCOUNT ( Orders[order_id] )
+Active Customers := DISTINCTCOUNT ( Orders[customer_id] )
+AOV := DIVIDE ( [Revenue], [Orders Count] )
+Revenue PY := CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+Revenue YoY % := DIVIDE ( [Revenue] - [Revenue PY], [Revenue PY] )
+Revenue Target := SUM ( Targets[revenue_target] )
+Target Attainment % := DIVIDE ( [Revenue], [Revenue Target] )
+Avg Discount % := AVERAGE ( Orders[discount] )
+Margin Change pp := ( [Gross Margin %] - CALCULATE ( [Gross Margin %], SAMEPERIODLASTYEAR ( 'Date'[Date] ) ) ) * 100
+Alert Flag := IF ( [Target Attainment %] < 0.9, "Bajo meta", "En rango" )
